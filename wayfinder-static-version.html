@@ -1,0 +1,1115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>WayFinder — Static Version · Career and School Mapper</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#07070e; --bg2:#0d0d1a; --panel:#111122; --panel2:#16162b;
+    --line:#2a2a4a; --line-soft:#1e1e38;
+    --ink:#f2f2fa; --ink-dim:#b9b9d6; --ink-faint:#8a8ab0;
+    --pink:#ff2ea6; --lime:#a8f526; --cyan:#22d8f2; --violet:#9d6bff; --gold:#ffd23f;
+    --good:#3ddc84; --warn:#ffb02e; --bad:#ff5470;
+    --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:16px;line-height:1.5}
+  button,[role="button"],select,summary,input:not([type="checkbox"]){min-height:2.25rem}
+  a{color:var(--cyan)}
+  :focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+
+  /* ---------- Header ---------- */
+  header.top{
+    background:linear-gradient(180deg,#0b0b1c,#07070e);
+    border-bottom:1px solid var(--line);
+    padding:18px 16px 14px;
+  }
+  .brand{display:flex;align-items:center;gap:14px;max-width:1080px;margin:0 auto}
+  .logo{flex:0 0 auto;width:58px;height:58px}
+  .brand h1{font-family:"Orbitron",sans-serif;font-size:30px;margin:0;letter-spacing:.04em;line-height:1}
+  .brand h1 .wf-way{color:#fff}
+  .brand h1 .wf-finder{color:var(--cyan)}
+  .tagline{margin:3px 0 0;color:var(--ink-dim);font-size:15px}
+  .badge-static{
+    display:inline-block;margin-left:10px;vertical-align:middle;
+    font-family:"Barlow",sans-serif;font-size:11px;font-weight:700;letter-spacing:.14em;
+    color:#0a0a14;background:var(--lime);border-radius:999px;padding:3px 10px;
+  }
+  .head-note{max-width:1080px;margin:10px auto 0;color:var(--ink-faint);font-size:13px}
+
+  /* ---------- Nav ---------- */
+  nav.tabs{
+    position:sticky;top:0;z-index:20;background:rgba(7,7,14,.94);backdrop-filter:blur(6px);
+    border-bottom:1px solid var(--line);
+  }
+  .tabs-inner{max-width:1080px;margin:0 auto;display:flex;flex-wrap:wrap;gap:6px;padding:8px 12px}
+  .tab{
+    flex:1 1 29%;border:1px solid var(--line);background:var(--panel);color:var(--ink-dim);
+    border-radius:999px;padding:8px 10px;font:600 15px "Barlow",sans-serif;cursor:pointer;min-height:40px;
+  }
+  @media(min-width:760px){ .tab{flex:1 0 auto;padding:8px 16px} }
+  .tab[aria-selected="true"]{color:#0a0a14;background:var(--cyan);border-color:var(--cyan)}
+  .tab.t-explore[aria-selected="true"]{background:var(--pink);border-color:var(--pink);color:#fff}
+  .tab.t-plan[aria-selected="true"]{background:var(--lime);border-color:var(--lime)}
+  .tab.t-schools[aria-selected="true"]{background:var(--violet);border-color:var(--violet);color:#fff}
+  .tab.t-money[aria-selected="true"]{background:var(--gold);border-color:var(--gold)}
+
+  main{max-width:1080px;margin:0 auto;padding:18px 14px 60px}
+  section.page{display:none}
+  section.page.active{display:block}
+  h2.sec{font-family:"Orbitron",sans-serif;font-size:21px;letter-spacing:.03em;margin:6px 0 4px}
+  .sec-sub{color:var(--ink-dim);margin:0 0 16px}
+  h3{margin:0 0 6px;font-size:17px}
+
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin:0 0 14px}
+  .card.accent-pink{border-color:#5b2144}
+  .card.accent-lime{border-color:#3f5a14}
+  .card.accent-cyan{border-color:#155263}
+  .card.accent-violet{border-color:#3d2a6e}
+  .card.accent-gold{border-color:#5f4b12}
+
+  /* ---------- Dashboard ---------- */
+  .dash-grid{display:grid;grid-template-columns:1fr;gap:14px}
+  @media(min-width:760px){.dash-grid{grid-template-columns:1.2fr .8fr}}
+  .count-num{font-family:"Orbitron",sans-serif;font-size:52px;line-height:1;color:var(--pink)}
+  .count-label{color:var(--ink-dim)}
+  .deadline{font-weight:700;color:#fff}
+  .ring-wrap{display:flex;align-items:center;gap:16px}
+  .ring{width:104px;height:104px;flex:0 0 auto}
+  .ring .track{stroke:#23233f}
+  .ring .prog{stroke:var(--lime);stroke-linecap:round;transition:stroke-dashoffset .4s}
+  .ring text{fill:#fff;font:700 20px "Barlow",sans-serif}
+  .next-step{border-left:4px solid var(--lime);background:var(--panel2);border-radius:8px;padding:12px 14px}
+  .next-step .ns-label{font-size:12px;font-weight:700;letter-spacing:.12em;color:var(--lime)}
+  .stat-row{display:flex;gap:10px;flex-wrap:wrap}
+  .stat{flex:1 1 130px;background:var(--panel2);border:1px solid var(--line-soft);border-radius:10px;padding:10px 12px}
+  .stat b{display:block;font-size:22px}
+  .stat span{color:var(--ink-faint);font-size:13px}
+
+  /* ---------- Tree (details) ---------- */
+  details.tree, details.group{
+    background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);margin:0 0 10px;overflow:hidden;
+  }
+  details.tree>summary, details.group>summary{
+    list-style:none;cursor:pointer;padding:14px 16px;display:flex;align-items:center;gap:10px;
+    font-weight:700;font-size:16px;min-height:48px;
+  }
+  details.tree>summary::-webkit-details-marker, details.group>summary::-webkit-details-marker{display:none}
+  .chev{margin-left:auto;color:var(--ink-faint);transition:transform .2s;font-size:14px}
+  details[open ]>summary .chev{transform:rotate(180deg)}
+  .count-pill{font-size:12px;font-weight:700;background:var(--panel2);border:1px solid var(--line);color:var(--ink-dim);border-radius:999px;padding:2px 9px}
+  .dot{width:10px;height:10px;border-radius:50%;flex:0 0 auto}
+  .tree-body{padding:2px 12px 14px}
+  .career-list{display:grid;grid-template-columns:1fr;gap:8px}
+  @media(min-width:640px){.career-list{grid-template-columns:1fr 1fr}}
+  .career-btn{
+    text-align:left;background:var(--panel2);border:1px solid var(--line-soft);color:var(--ink);
+    border-radius:10px;padding:11px 13px;cursor:pointer;font:500 15px "Barlow",sans-serif;min-height:48px;width:100%;
+  }
+  .career-btn:hover{border-color:var(--cyan)}
+  .career-btn.selected{border-color:var(--pink);background:#1d1226}
+  .career-btn small{display:block;color:var(--ink-faint);font-size:13px;margin-top:2px}
+  .fav-star{float:right;color:var(--gold)}
+
+  /* ---------- Pathway ---------- */
+  .pathway{border:1px solid #5b2144;background:linear-gradient(180deg,#14101f,#101020);border-radius:var(--radius);padding:18px 16px;margin:16px 0}
+  .pathway h3{font-size:20px}
+  .meta-row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+  .meta-chip{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:14px}
+  .meta-chip b{color:var(--cyan)}
+  ol.steps{list-style:none;margin:14px 0 0;padding:0;counter-reset:step}
+  ol.steps li{margin:0 0 10px}
+  label.step{
+    display:flex;gap:12px;align-items:flex-start;background:var(--panel2);border:1px solid var(--line-soft);
+    border-radius:10px;padding:12px 14px;cursor:pointer;min-height:48px;
+  }
+  label.step input{width:22px;height:22px;flex:0 0 auto;margin-top:2px;accent-color:var(--lime)}
+  label.step .s-num{
+    flex:0 0 auto;width:26px;height:26px;border-radius:50%;background:var(--pink);color:#fff;
+    display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;margin-top:1px;
+  }
+  label.step.done{opacity:.62}
+  label.step.done .s-text{text-decoration:line-through}
+  .s-when{font-size:12px;font-weight:700;letter-spacing:.1em;color:var(--cyan);display:block}
+  .btn{
+    border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:10px;
+    padding:9px 16px;font:600 15px "Barlow",sans-serif;cursor:pointer;min-height:44px;
+  }
+  .btn:hover{border-color:var(--cyan)}
+  .btn.primary{background:var(--pink);border-color:var(--pink);color:#fff}
+  .btn.lime{background:var(--lime);border-color:var(--lime);color:#0a0a14}
+  .btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+
+  /* ---------- Plan ---------- */
+  .plan-item{display:flex;gap:12px;align-items:flex-start;padding:11px 14px;border-top:1px solid var(--line-soft)}
+  .plan-item input{width:22px;height:22px;flex:0 0 auto;margin-top:2px;accent-color:var(--lime)}
+  .plan-item label{cursor:pointer;flex:1}
+  .plan-item.done label{opacity:.6;text-decoration:line-through}
+  .due{font-size:13px;color:var(--gold);font-weight:600}
+  .plan-item p{margin:2px 0 0;color:var(--ink-dim);font-size:14px}
+
+  /* ---------- Schools ---------- */
+  .school{border:1px solid var(--line-soft);background:var(--panel2);border-radius:10px;padding:13px 14px;margin:0 0 9px}
+  .school h4{margin:0 0 3px;font-size:16px}
+  .school .loc{color:var(--ink-faint);font-size:13px}
+  .school p{margin:6px 0 0;color:var(--ink-dim);font-size:14px}
+  .school .cost{color:var(--lime);font-weight:700}
+  .waiver-note{font-size:13px;color:var(--gold)}
+  table.compare{width:100%;border-collapse:collapse;font-size:14px}
+  table.compare th, table.compare td{border:1px solid var(--line-soft);padding:8px 10px;text-align:left;vertical-align:top}
+  table.compare th{background:var(--panel2)}
+  .compare-scroll{overflow-x:auto}
+  @media(max-width:640px){
+    table.compare, table.compare tbody, table.compare tr, table.compare td, table.compare th{display:block;width:100%}
+    table.compare thead{display:none}
+    table.compare tr{margin:0 0 10px;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+    table.compare td{border:none;border-top:1px solid var(--line-soft)}
+    table.compare td::before{content:attr(data-k);display:block;font-size:11px;letter-spacing:.1em;color:var(--ink-faint);font-weight:700}
+  }
+  .field{margin:0 0 12px}
+  .field label{display:block;font-weight:600;margin:0 0 5px;font-size:14px}
+  .field input[type="text"], .field input[type="number"], .field select, input.search{
+    width:100%;background:var(--bg2);border:1px solid var(--line);border-radius:10px;color:var(--ink);
+    padding:10px 12px;font:400 16px "Barlow",sans-serif;min-height:46px;
+  }
+  .grid2{display:grid;grid-template-columns:1fr;gap:0 16px}
+  @media(min-width:700px){.grid2{grid-template-columns:1fr 1fr}}
+
+  /* ---------- Money ---------- */
+  .money-out{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:16px}
+  .money-out .big{font-family:"Orbitron",sans-serif;font-size:34px;color:var(--lime)}
+  .money-out .big.over{color:var(--bad)}
+  .mrow{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px dashed var(--line-soft);font-size:15px}
+  .mrow:last-child{border-bottom:none}
+  .mrow span:last-child{font-weight:700;white-space:nowrap}
+  .aid-check{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line-soft)}
+  .aid-check input[type="checkbox"]{width:22px;height:22px;margin-top:2px;accent-color:var(--cyan);flex:0 0 auto}
+  .aid-check label{flex:1;cursor:pointer}
+  .aid-check small{display:block;color:var(--ink-faint)}
+  input[type="range"]{width:100%;accent-color:var(--cyan);min-height:36px}
+
+  /* ---------- Careers & majors ---------- */
+  .income-bar{display:flex;height:14px;border-radius:7px;overflow:hidden;margin:8px 0 4px;background:#23233f}
+  .income-bar i{display:block}
+  .legend{font-size:13px;color:var(--ink-faint)}
+  ul.tight{margin:6px 0;padding-left:20px}
+  ul.tight li{margin:0 0 4px}
+  .muted{color:var(--ink-dim)}
+  .small{font-size:13px;color:var(--ink-faint)}
+  footer{max-width:1080px;margin:0 auto;padding:0 14px 40px;color:var(--ink-faint);font-size:13px}
+  .toast{
+    position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(80px);z-index:50;
+    background:var(--lime);color:#0a0a14;font-weight:700;border-radius:999px;padding:10px 20px;
+    transition:transform .25s;box-shadow:0 6px 24px rgba(0,0,0,.5);max-width:92vw;text-align:center;
+  }
+  .toast.show{transform:translateX(-50%) translateY(0)}
+  @media (prefers-reduced-motion: reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 64 64" role="img" aria-label="WayFinder neon compass logo">
+      <circle cx="32" cy="32" r="29" fill="none" stroke="#22d8f2" stroke-width="2.5"/>
+      <circle cx="32" cy="32" r="23.5" fill="none" stroke="#9d6bff" stroke-width="1.4" stroke-dasharray="3 5"/>
+      <polygon points="32,10 38,32 32,54 26,32" fill="#ff2ea6"/>
+      <polygon points="10,32 32,26 54,32 32,38" fill="#a8f526" opacity="0.9"/>
+      <circle cx="32" cy="32" r="4.5" fill="#07070e" stroke="#ffd23f" stroke-width="2"/>
+      <text x="32" y="7.5" text-anchor="middle" font-size="8" fill="#22d8f2" font-weight="bold">N</text>
+    </svg>
+    <div>
+      <h1><span class="wf-way">Way</span><span class="wf-finder">Finder</span><span class="badge-static">STATIC VERSION</span></h1>
+      <p class="tagline">Career and School Mapper — for a senior year that ends with a plan, not a panic.</p>
+    </div>
+  </div>
+  <p class="head-note">This static version runs as a single HTML file (made for GitHub Pages). Everything you check off or save is stored <strong>only in this browser</strong> — no account, no server, nothing syncs between devices.</p>
+</header>
+
+<nav class="tabs" aria-label="WayFinder sections">
+  <div class="tabs-inner" role="tablist">
+    <button class="tab" role="tab" data-page="dashboard" aria-selected="true">Dashboard</button>
+    <button class="tab t-explore" role="tab" data-page="explore" aria-selected="false">Explore</button>
+    <button class="tab t-plan" role="tab" data-page="plan" aria-selected="false">Plan</button>
+    <button class="tab t-schools" role="tab" data-page="schools" aria-selected="false">Schools</button>
+    <button class="tab t-money" role="tab" data-page="money" aria-selected="false">Money</button>
+    <button class="tab" role="tab" data-page="careers" aria-selected="false">Careers &amp; Majors</button>
+  </div>
+</nav>
+
+<main>
+
+  <!-- ================= DASHBOARD ================= -->
+  <section class="page active" id="page-dashboard">
+    <h2 class="sec">Your dashboard</h2>
+    <p class="sec-sub">One deadline matters most, one step matters next. Everything else can wait its turn.</p>
+
+    <div class="dash-grid">
+      <div class="card accent-pink">
+        <div class="count-num" id="countNum">—</div>
+        <p class="count-label">days left to file the FAFSA and lock in Cal Grant money.<br />
+        <span class="deadline">Deadline: Tuesday, March 2, 2027</span> — miss it and the biggest grants are gone for the year. Filing early costs nothing and commits you to nothing.</p>
+      </div>
+      <div class="card accent-lime">
+        <div class="ring-wrap">
+          <svg class="ring" viewBox="0 0 104 104" aria-hidden="true">
+            <circle class="track" cx="52" cy="52" r="44" fill="none" stroke-width="10"/>
+            <circle class="prog" id="ringProg" cx="52" cy="52" r="44" fill="none" stroke-width="10"
+              stroke-dasharray="276.5" stroke-dashoffset="276.5" transform="rotate(-90 52 52)"/>
+            <text x="52" y="59" text-anchor="middle" id="ringText">0%</text>
+          </svg>
+          <div>
+            <h3>Overall progress</h3>
+            <p class="muted" style="margin:0">Plan steps and career pathway steps you've checked off, across everything in WayFinder.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="next-step">
+        <span class="ns-label">DO THIS NEXT</span>
+        <p style="margin:4px 0 0" id="nextStepText"><strong>File the FAFSA.</strong> It's step 1 of the plan — and the one with a hard deadline. Open the Plan tab and check it off when it's submitted.</p>
+      </div>
+      <div class="stat-row" style="margin-top:14px">
+        <div class="stat"><b id="statPlan">0 / 13</b><span>plan steps done</span></div>
+        <div class="stat"><b id="statPaths">0</b><span>careers explored</span></div>
+        <div class="stat"><b id="statFavs">0</b><span>careers starred ★</span></div>
+        <div class="stat"><b id="statSchools">0</b><span>schools compared</span></div>
+      </div>
+      <div class="btn-row">
+        <button class="btn primary" data-goto="explore">Explore careers</button>
+        <button class="btn" data-goto="plan">Open the plan</button>
+        <button class="btn" data-goto="money">Run the money numbers</button>
+      </div>
+    </div>
+
+    <div class="card accent-cyan">
+      <h3>Storage &amp; backup</h3>
+      <p class="muted">This static version saves in your browser only. Choose where:</p>
+      <div class="field">
+        <label for="storageMode">Save my progress in</label>
+        <select id="storageMode">
+          <option value="local">Browser local storage — stays on this device until you clear it (best for GitHub Pages)</option>
+          <option value="session">Browser session storage — cleared when this tab closes</option>
+        </select>
+      </div>
+      <p class="small">Switching moves your current progress to the storage you pick. Because nothing leaves this browser, download a backup file if you switch phones or clear your browser data.</p>
+      <div class="btn-row">
+        <button class="btn lime" id="btnBackup">Download backup (JSON)</button>
+        <label class="btn" for="importFile" style="display:inline-flex;align-items:center;cursor:pointer">Restore from backup</label>
+        <input type="file" id="importFile" accept="application/json" hidden />
+        <button class="btn" id="btnReset">Start over (erase everything)</button>
+      </div>
+    </div>
+
+    <div class="card accent-violet">
+      <h3>A note before you start</h3>
+      <p class="muted" style="margin:0">You do <em>not</em> have to pick a career for life this year. You have to pick a <strong>next step</strong> — a school, a program, a first credential — that keeps doors open. Explore broadly in the Explore tab, keep two or three options alive, and let the plan's deadlines, not anxiety, set the pace. Undecided is a strategy, not a failure.</p>
+    </div>
+  </section>
+
+  <!-- ================= EXPLORE ================= -->
+  <section class="page" id="page-explore">
+    <h2 class="sec">Explore careers</h2>
+    <p class="sec-sub">Browse the whole spectrum — 43 careers across 11 fields. Open a field, tap a career, and you'll get pay, schooling, what to do <em>right now</em> as a senior, and a step-by-step pathway in the order you'd actually do it.</p>
+    <div class="field">
+      <label for="careerSearch">Search careers</label>
+      <input class="search" type="text" id="careerSearch" placeholder="Try: nurse, welding, real estate, computers…" autocomplete="off" />
+    </div>
+    <div id="exploreTree"></div>
+    <div id="pathwayMount"></div>
+  </section>
+
+  <!-- ================= PLAN ================= -->
+  <section class="page" id="page-plan">
+    <h2 class="sec">The 13-step senior plan</h2>
+    <p class="sec-sub">In order. Do First is now, Next is this winter and spring, Later is after you decide. Check steps off as you finish them — your progress saves in this browser.</p>
+    <div id="planMount"></div>
+  </section>
+
+  <!-- ================= SCHOOLS ================= -->
+  <section class="page" id="page-schools">
+    <h2 class="sec">Schools, by type</h2>
+    <p class="sec-sub">Community colleges, public universities, private schools, and specialty / certificate programs — grouped so you can compare like with like. Costs are approximate published 2026–27 in-state figures before aid; always confirm on the school's own site. Star schools into the comparison table at the bottom.</p>
+    <div id="schoolTree"></div>
+
+    <div class="card accent-violet">
+      <h3>Add a school of your own</h3>
+      <div class="grid2">
+        <div class="field"><label for="ownName">School name</label><input type="text" id="ownName" placeholder="e.g. San Jose State" /></div>
+        <div class="field"><label for="ownLoc">City, CA</label><input type="text" id="ownLoc" placeholder="e.g. San Jose, CA" /></div>
+        <div class="field"><label for="ownType">Type</label>
+          <select id="ownType"><option>Community college</option><option>Public university</option><option>Private school</option><option>Specialty / certificate</option></select></div>
+        <div class="field"><label for="ownCost">Approx. yearly tuition ($)</label><input type="number" id="ownCost" min="0" step="100" placeholder="8000" /></div>
+      </div>
+      <div class="field"><label for="ownNote">Why it's on your list</label><input type="text" id="ownNote" placeholder="e.g. Strong business program, near family" /></div>
+      <button class="btn lime" id="btnAddSchool">Add school</button>
+      <div id="ownSchools" style="margin-top:12px"></div>
+    </div>
+
+    <div class="card">
+      <h3>Compare your shortlist</h3>
+      <p class="muted">Tap “+ Compare” on any school above to pin it here side by side.</p>
+      <div class="compare-scroll"><table class="compare" id="compareTable">
+        <thead><tr><th>School</th><th>Type</th><th>Location</th><th>Tuition / yr</th><th>CalVet waiver?</th><th></th></tr></thead>
+        <tbody id="compareBody"><tr><td colspan="6" class="muted">Nothing pinned yet.</td></tr></tbody>
+      </table></div>
+    </div>
+  </section>
+
+  <!-- ================= MONEY ================= -->
+  <section class="page" id="page-money">
+    <h2 class="sec">Money: what it really costs</h2>
+    <p class="sec-sub">Pick a school, pick where you'd live, then stack the aid you're actually eligible for — Pell Grant, Cal Grant, Chapter 35 (VA dependents' education), and the CalVet tuition waiver. Amounts are current published maximums/estimates; your real award letters decide the final numbers.</p>
+
+    <div class="grid2">
+      <div class="card accent-gold" style="margin:0 0 14px">
+        <h3>Costs per year</h3>
+        <div class="field"><label for="mSchool">School</label><select id="mSchool"></select></div>
+        <div class="field"><label for="mTuition">Tuition &amp; fees ($/yr)</label><input type="number" id="mTuition" min="0" step="50" /></div>
+        <div class="field"><label for="mLiving">Living situation</label>
+          <select id="mLiving">
+            <option value="home">Living at home (Elk Grove) — $0 housing</option>
+            <option value="dorm">On-campus dorm + meal plan</option>
+            <option value="apartment">Off-campus apartment (with roommates)</option>
+          </select></div>
+        <div class="field"><label for="mHousing">Housing &amp; food ($/yr)</label><input type="number" id="mHousing" min="0" step="50" /></div>
+        <div class="field"><label for="mOther">Books, transport &amp; personal ($/yr)</label><input type="number" id="mOther" min="0" step="50" value="3400" /></div>
+      </div>
+
+      <div class="card accent-cyan" style="margin:0 0 14px">
+        <h3>Aid you can stack</h3>
+        <div class="aid-check">
+          <input type="checkbox" id="aidPell" checked />
+          <label for="aidPell"><strong>Pell Grant</strong> — up to <span id="pellAmt">$7,395</span>/yr
+          <small>Federal, based on family finances from the FAFSA. Doesn't need repaying.</small></label>
+        </div>
+        <div class="aid-check">
+          <input type="checkbox" id="aidCal" checked />
+          <label for="aidCal"><strong>Cal Grant</strong> — <span id="calAmt">$1,648</span>/yr at this school type
+          <small>California grant. Covers full tuition at UC; smaller access award at community college. Requires the March 2 FAFSA deadline.</small></label>
+        </div>
+        <div class="aid-check">
+          <input type="checkbox" id="aidCh35" checked />
+          <label for="aidCh35"><strong>Chapter 35 (DEA)</strong> — about <span id="ch35Amt">$13,824</span>/yr
+          <small>VA education benefit for dependents of a 100% disabled veteran: roughly $1,536/month while enrolled full-time (about 9 months/yr shown). Paid to the student, rates set by the VA and change yearly.</small></label>
+        </div>
+        <div class="aid-check">
+          <input type="checkbox" id="aidCalvet" checked />
+          <label for="aidCalvet"><strong>CalVet College Fee Waiver</strong> — waives tuition at CA public schools
+          <small>For dependents of a disabled veteran. Applies at UC, CSU, and community colleges only — not private or specialty schools, and not campus fees or housing.</small></label>
+        </div>
+        <div class="field" style="margin-top:12px"><label for="mExtra">Other scholarships / family help ($/yr)</label><input type="number" id="mExtra" min="0" step="50" value="0" /></div>
+      </div>
+    </div>
+
+    <div class="money-out" aria-live="polite">
+      <div class="mrow"><span>Total cost per year</span><span id="outCost">$0</span></div>
+      <div class="mrow"><span>Total aid per year</span><span id="outAid" style="color:var(--cyan)">$0</span></div>
+      <div class="mrow"><span>Left to cover per year</span><span id="outNet" class="big" style="font-size:26px">$0</span></div>
+      <div class="mrow"><span>Left to cover per month</span><span id="outMonth">$0</span></div>
+      <p class="small" id="moneyNote" style="margin:10px 0 0"></p>
+    </div>
+    <p class="small">Work-study, a part-time campus job, or a small federal loan can close a remaining gap — in that order. If the number still looks impossible, change the living situation to “at home” or the school to a community college and watch what happens: starting at CRC and transferring is a complete, respected plan, not a lesser one.</p>
+  </section>
+
+  <!-- ================= CAREERS & MAJORS ================= -->
+  <section class="page" id="page-careers">
+    <h2 class="sec">Careers &amp; majors, up close</h2>
+    <p class="sec-sub">Her current interests — business, real estate, property, franchising — plus the honest “still deciding” option. Each section opens on its own. For the full spectrum of 43 careers, use the Explore tab.</p>
+    <div id="careersMount"></div>
+
+    <details class="group">
+      <summary>Majors compared — what each one actually leads to <span class="chev">▾</span></summary>
+      <div class="tree-body" id="majorsMount"></div>
+    </details>
+
+    <details class="group">
+      <summary>Degree &amp; credential types, in plain English <span class="chev">▾</span></summary>
+      <div class="tree-body">
+        <ul class="tight">
+          <li><strong>Certificate (3–18 months):</strong> focused job training — real estate pre-licensing, medical assisting, EMT, welding, cosmetology. Fastest route to a first paycheck.</li>
+          <li><strong>Associate degree, AA/AS (about 2 years):</strong> community college degree. Some are built to transfer, some to hire (nursing, dental hygiene, vet tech).</li>
+          <li><strong>Bachelor's degree, BA/BS (about 4 years):</strong> required for teaching, engineering, most management tracks — and for the strongest long-term earnings in business.</li>
+          <li><strong>License / credential:</strong> the state's permission slip for a job — real estate, nursing (NCLEX), teaching, trades. School prepares you; the exam admits you. Training always comes before the exam.</li>
+          <li><strong>Transfer pathway:</strong> 2 years at a community college + 2 at a UC/CSU. Same bachelor's degree, much smaller bill — and California's TAG and ADT programs guarantee parts of it.</li>
+        </ul>
+      </div>
+    </details>
+  </section>
+</main>
+
+<footer>
+  <p><strong>WayFinder — Static Version.</strong> Career and School Mapper. Built for one senior in Elk Grove, CA, but the map works for anyone standing where she is standing. Figures are published estimates for planning, not award letters — confirm costs and deadlines on each school's site and at studentaid.gov, csac.ca.gov, va.gov, and calvet.ca.gov. Progress saved in this browser only.</p>
+</footer>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+"use strict";
+/* ============================================================
+   WayFinder — Static Version
+   All state lives in browser storage (local or session).
+   ============================================================ */
+var STORE_KEY = "wayfinder-static-v1";
+var state = {
+  planDone: {},          // stepId -> true
+  pathDone: {},          // careerId -> {stepIndex:true}
+  explored: {},          // careerId -> true
+  favs: {},              // careerId -> true
+  compare: [],           // school ids
+  ownSchools: [],        // {id,name,loc,type,cost,note}
+  money: {},             // calculator inputs
+  openField: null,
+  selectedCareer: null
+};
+var storageMode = "local";
+try { storageMode = localStorage.getItem("wayfinder-storage-mode") || "local"; } catch(e){}
+function store(){ return storageMode === "session" ? sessionStorage : localStorage; }
+function save(){
+  try { store().setItem(STORE_KEY, JSON.stringify(state)); } catch(e){}
+  try { localStorage.setItem("wayfinder-storage-mode", storageMode); } catch(e){}
+}
+function load(){
+  try {
+    var raw = store().getItem(STORE_KEY);
+    if (raw) { var p = JSON.parse(raw); for (var k in p) state[k] = p[k]; }
+  } catch(e){}
+}
+function toast(msg){
+  var t = document.getElementById("toast");
+  t.textContent = msg; t.classList.add("show");
+  setTimeout(function(){ t.classList.remove("show"); }, 2400);
+}
+function money(n){ return "$" + Math.round(n).toLocaleString("en-US"); }
+function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(ch){ return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[ch]; }); }
+
+/* ================= CAREER DATA — 43 careers, 11 fields =================
+   Each career: pay, edu, time, and 5 pathway steps in true order:
+   1 Senior year (now) · 2 Training & school · 3 First step after graduation
+   4 First job · 5 Level up. Training ALWAYS precedes exams & licenses. */
+var FIELDS = [
+{ id:"business", name:"Business & Entrepreneurship", color:"#ff2ea6", careers:[
+ { id:"entrepreneur", name:"Business Owner / Entrepreneur", pay:"Varies widely — $40k to six figures+", edu:"No degree required; business degree helps", time:"Start anytime",
+   steps:["Take a business or marketing class and join DECA or a school club if your school has one.","Study business at CRC (transfer) or take small-business and bookkeeping courses; learn spreadsheets cold.","Launch something small and legal — reselling, services, or an online shop — and track every dollar.","Run the business part-time while in school or a day job; reinvest profits instead of spending them.","Grow deliberately: hire help, add a second product or location, and keep clean books for loans."]},
+ { id:"franchise", name:"Franchise Owner", pay:"$60k–$150k+ per location (after startup costs)", edu:"No degree required; business/finance coursework helps", time:"Usually after 3–5 yrs experience",
+   steps:["Learn how franchising works: read two franchise disclosure documents (FDDs) online, free.","Take business, accounting, and marketing courses at CRC or a 4-year school; work a job inside a franchise (fast food, gym, salon).","Save and build credit; franchisors typically want $100k+ in liquid assets — a partner or SBA loan is common.","Work as a manager in the brand you'd buy; owners who've done the job succeed far more often.","Buy your first unit, run it by the system for a year, then expand to a second location."]},
+ { id:"marketing", name:"Marketing Specialist", pay:"$50k–$85k", edu:"Bachelor's in marketing, business, or communications", time:"About 4 years",
+   steps:["Run a real social account or school club page and keep screenshots of results — that's your first portfolio.","Earn a marketing or business degree (CRC transfer → CSU/UC), and get free Google and Meta marketing certificates online.","Do a marketing internship or freelance for a local Elk Grove business before you graduate.","Start as a marketing coordinator or social media specialist at an agency or company.","Specialize — paid ads, SEO, or brand strategy — and move to marketing manager."]},
+ { id:"accountant", name:"Accountant", pay:"$55k–$95k (CPAs earn more)", edu:"Bachelor's in accounting; CPA license for top pay", time:"About 4 years (+ CPA exam)",
+   steps:["Take accounting or personal finance in high school if offered; get comfortable in Excel.","Complete a bachelor's in accounting — CRC transfer to Sac State is a classic, low-cost route.","Pass the CPA exam sections after finishing the required accounting coursework (150 units for licensure in CA).","Start as a staff accountant at a firm or company; public accounting firms hire classes of new grads yearly.","Become a senior accountant, controller, or open your own tax/bookkeeping practice."]},
+ { id:"hr", name:"Human Resources Specialist", pay:"$50k–$80k", edu:"Bachelor's in HR, business, or psychology", time:"About 4 years",
+   steps:["Join clubs where you organize people — leadership, yearbook, sports teams all count as people experience.","Earn a bachelor's in business, HR, or psychology; CRC transfer keeps it affordable.","Intern in an HR or recruiting office, or work a campus job that involves training new people.","Start as an HR assistant or recruiting coordinator.","Earn the SHRM-CP certificate and move up to HR generalist or manager."]}
+]},
+{ id:"realestate", name:"Real Estate & Property", color:"#a8f526", careers:[
+ { id:"re-agent", name:"Real Estate Agent", pay:"$50k–$90k+ (commission-based)", edu:"CA license: 135 hours of coursework + state exam", time:"License in under a year",
+   steps:["Shadow a local agent for a day and take any real estate or business class your school offers.","Enroll at CRC for business transfer courses AND complete the required 135 hours of California real estate pre-licensing coursework (Real Estate Principles, Practice, and one elective).","After finishing the coursework, pass the California sales agent exam, complete fingerprinting, and join a brokerage that trains new agents.","Work your first deals under a mentor — open houses, buyer tours, and your sphere of family and friends.","Build a repeat-and-referral client base, or move into commercial real estate or get your broker's license."]},
+ { id:"prop-mgr", name:"Property Manager", pay:"$48k–$75k", edu:"High school + experience; CA broker supervision for some roles", time:"Start right after graduation",
+   steps:["Get any customer-service or office job now — leasing offices hire for exactly those skills.","Take business and real estate courses at CRC; learn fair-housing law basics.","Apply for leasing consultant or assistant property manager roles at apartment communities in Elk Grove/Sacramento.","Manage your own portfolio of units; earn the CAM (Certified Apartment Manager) credential.","Move to regional manager, commercial properties, or start your own management company (broker's license required)."]},
+ { id:"commercial-re", name:"Commercial Real Estate Associate", pay:"$60k–$120k+ (commission-based)", edu:"Bachelor's preferred + CA real estate license", time:"License + about 4 years",
+   steps:["Take business, finance, and economics classes; commercial RE is math plus relationships.","Complete a bachelor's in business/finance AND the 135-hour CA pre-licensing coursework.","Pass the CA sales agent exam and join a commercial brokerage as an analyst or junior associate.","Work deals under a senior broker — leases, retail and office space — while building a client list.","Become a broker yourself or specialize: industrial, retail, or investment sales."]},
+ { id:"appraiser", name:"Real Estate Appraiser", pay:"$55k–$90k", edu:"State license: coursework + supervised hours", time:"About 2–3 years",
+   steps:["Get strong in math and writing — appraisals are data plus clear reports.","Complete California's required appraisal coursework (starting with Basic Appraisal Principles and Procedures) at an approved school.","Work as a trainee appraiser under a certified supervisor, logging the required experience hours.","Pass the state licensing exam and become a Licensed Residential Appraiser.","Upgrade to Certified General to appraise commercial property — the highest-paid tier."]}
+]},
+{ id:"health", name:"Healthcare", color:"#22d8f2", careers:[
+ { id:"rn", name:"Registered Nurse (RN)", pay:"$85k–$130k in California", edu:"Associate (ADN) or bachelor's (BSN) in nursing", time:"2–4 years",
+   steps:["Take anatomy, biology, and chemistry seriously now — nursing programs check these grades.","Complete an accredited nursing program: ADN at a community college or BSN at a CSU/UC, including all clinical rotations.","After graduating from the program, pass the NCLEX-RN licensing exam.","Start as a staff nurse in a hospital or clinic; new-grad residency programs are the best on-ramp.","Specialize (ER, ICU, labor & delivery) or earn a BSN/MSN for charge nurse and management roles."]},
+ { id:"lvn", name:"Licensed Vocational Nurse (LVN)", pay:"$55k–$75k in California", edu:"Certificate program, about 12–18 months", time:"About 1–1.5 years",
+   steps:["Take health science and biology classes; volunteer at a hospital or clinic if you can.","Complete an accredited LVN program (community college or Carrington/Unitek-style schools) with clinical hours.","After the program, pass the NCLEX-PN licensing exam.","Start in a clinic, skilled nursing facility, or home health agency.","Bridge to RN through an LVN-to-RN program if you want the bigger scope and pay."]},
+ { id:"med-asst", name:"Medical Assistant", pay:"$40k–$52k", edu:"Certificate, about 9–12 months", time:"Under a year",
+   steps:["Take a health careers or medical terminology class if your school offers one.","Complete a medical assisting certificate program (community college or specialty school) including an externship.","Sit for the CMA or CCMA certification exam after your program.","Start in a doctor's office or clinic doing vitals, scheduling, and assisting with exams.","Move into a specialty practice, lead MA, or bridge into nursing or healthcare administration."]},
+ { id:"dental-hyg", name:"Dental Hygienist", pay:"$75k–$110k in California", edu:"Associate degree in dental hygiene", time:"About 2–3 years incl. prerequisites",
+   steps:["Load up on science prerequisites — anatomy, chemistry, microbiology are required before applying.","Complete an accredited dental hygiene program (Sacramento City College has one) with clinic hours.","After graduating, pass the national board exam and California's clinical/licensing exams.","Start in a private dental practice — hygienists are in high demand across Sacramento County.","Add expanded duties, work in public health clinics, or teach in a hygiene program."]},
+ { id:"emt", name:"EMT / Paramedic", pay:"EMT $38k–$50k · Paramedic $55k–$85k", edu:"EMT certificate (one semester), then paramedic program", time:"EMT in months; paramedic 1–2 yrs more",
+   steps:["Stay fit and take anatomy/first aid; ride-along programs accept older teens in some agencies.","Complete an EMT certificate program (CRC and other Los Rios colleges offer one) with clinical and ride-along hours.","Pass the NREMT exam after your EMT course, then get your California EMT certification.","Work as an EMT on an ambulance or in an ER while logging patient-contact hours.","Complete a paramedic program, pass the NREMT-P, and work as a paramedic — also the classic stepping stone to firefighting."]},
+ { id:"vet-tech", name:"Veterinary Technician", pay:"$42k–$58k", edu:"Associate degree from an AVMA-accredited program", time:"About 2 years",
+   steps:["Volunteer at an animal shelter or shadow at a vet clinic — clinics hire people who already know the work is messy.","Complete an AVMA-accredited vet tech program (Carrington College offers one in the Sacramento area).","After graduating from the program, pass the VTNE (Veterinary Technician National Exam) and California's licensing requirements.","Start as a licensed RVT in a clinic, shelter, or specialty hospital.","Specialize (surgery, dentistry, emergency) or move into practice management."]}
+]},
+{ id:"tech", name:"Technology", color:"#9d6bff", careers:[
+ { id:"software", name:"Software Developer", pay:"$80k–$140k+", edu:"Bachelor's in CS, or strong portfolio + bootcamp", time:"About 4 years (or 1–2 self-taught)",
+   steps:["Start coding now — freeCodeCamp or CS50 online, one hour a day beats a perfect plan.","Study computer science (CRC transfer → Sac State/UC) or build a serious project portfolio if you go the bootcamp route.","Build 3 real projects and put them on GitHub; apply for internships every year, not just senior year.","Start as a junior developer; your first job is about learning a codebase, not brilliance.","Pick a specialty — web, mobile, data, AI tools — and grow to senior engineer or team lead."]},
+ { id:"cyber", name:"Cybersecurity Analyst", pay:"$75k–$125k", edu:"Degree or IT experience + Security+ certificate", time:"1–4 years",
+   steps:["Learn how computers and networks actually work — try free labs on TryHackMe.","Study IT/cybersecurity at CRC or a CSU, and earn the CompTIA A+ then Security+ certificates along the way.","Get any IT job first (help desk counts) — security teams hire from IT, rarely straight from school.","Start as a security operations (SOC) analyst watching for threats.","Specialize in cloud security, incident response, or penetration testing."]},
+ { id:"it-support", name:"IT Support Specialist", pay:"$45k–$68k", edu:"Certificate or associate degree", time:"Months to 2 years",
+   steps:["Be the person who fixes family tech problems — and learn to explain fixes patiently.","Earn the CompTIA A+ certificate or an IT associate degree at CRC.","Apply for help desk and desktop support roles; school districts and the state hire constantly in Sacramento.","Support users, image machines, and manage accounts for 1–2 years.","Move up to systems administrator, network tech, or cybersecurity."]},
+ { id:"data", name:"Data Analyst", pay:"$60k–$100k", edu:"Bachelor's in business, stats, or CS — or portfolio", time:"About 4 years or less",
+   steps:["Get fluent in spreadsheets now — pivot tables and charts are the gateway skill.","Study business analytics, statistics, or CS; learn SQL and one of Python or R, plus Tableau.","Build 2–3 analysis projects from free public data and write up what you found.","Start as a junior analyst in business, health, or government (Sacramento is a government town).","Grow into analytics manager or data scientist with more stats and programming."]},
+ { id:"ux", name:"Web / UX Designer", pay:"$60k–$105k", edu:"Degree or portfolio + design certificates", time:"2–4 years",
+   steps:["Redesign a local business's website for practice and keep before/after screenshots.","Study design or HCI, or complete a UX certificate (Google UX is a common starter); master Figma.","Build a portfolio of 3 case studies that explain your decisions, not just pretty screens.","Start as a junior UX or web designer at an agency or product company.","Specialize in product design, design systems, or accessibility."]}
+]},
+{ id:"trades", name:"Skilled Trades", color:"#ffd23f", careers:[
+ { id:"electrician", name:"Electrician", pay:"$55k–$95k (journeymen in CA)", edu:"Apprenticeship, about 4–5 years — paid while you learn", time:"Earn from day one",
+   steps:["Take shop, math, and any construction class; electricians do algebra on the job.","Apply to an apprenticeship program (IBEW union or ABC non-union) and complete its classroom training alongside paid jobsite hours.","Register as an electrical trainee with the state and work under journeymen while logging your required hours.","Pass California's journeyman certification exam after completing your apprenticeship hours.","Work as a journeyman, then foreman — or get your C-10 contractor's license and run your own shop."]},
+ { id:"hvac", name:"HVAC Technician", pay:"$50k–$80k", edu:"Certificate program or apprenticeship", time:"6 months – 2 years",
+   steps:["Take shop and science classes; HVAC is physics with wrenches.","Complete an HVAC certificate program (UTI, InterCoast, or community college) or enter an apprenticeship.","Earn your EPA Section 608 certification — required before you can legally handle refrigerants on the job.","Start as an install helper or maintenance tech with a local heating-and-air company.","Become a service tech (the best-paid role), then lead tech or start your own company."]},
+ { id:"welder", name:"Welder", pay:"$45k–$75k (more with certifications)", edu:"Certificate program, under a year to start", time:"Months to 1 year",
+   steps:["Take every welding and shop class your school offers — seat time is everything.","Complete a welding program (American River College has a strong one) and practice the main processes: MIG, TIG, stick.","Pass AWS certification weld tests for the processes and positions you trained in.","Start in a fabrication shop, construction, or manufacturing plant.","Add pipe welding or underwater/specialty certs, inspect (CWI), or open your own mobile welding business."]},
+ { id:"plumber", name:"Plumber", pay:"$55k–$90k", edu:"Apprenticeship, about 4–5 years — paid", time:"Earn from day one",
+   steps:["Take math and shop; plumbers measure, cut, and problem-solve all day.","Enter a plumbing apprenticeship through a union local or a non-union contractor, combining classes with paid work.","Work as an apprentice under licensed journeymen, logging hours in service and new construction.","Take your journeyman/plumber certification steps after your apprenticeship hours are complete.","Become a journeyman, then master plumber or C-36 contractor with your own crew."]},
+ { id:"auto-tech", name:"Automotive Technician", pay:"$45k–$75k (master techs more)", edu:"Certificate or associate degree (ASE-aligned)", time:"1–2 years",
+   steps:["Take auto shop if offered and learn on any car you can get your hands on.","Complete an automotive technology program (CRC and UTI Sacramento both offer them).","Pass ASE certification tests in your areas after gaining the required work experience.","Start as a lube/entry tech at a dealership or independent shop and work up to line tech.","Become a master tech, shop foreman, or open your own shop — EV training is the newest premium skill."]}
+]},
+{ id:"safety", name:"Public Safety & Public Service", color:"#ff5470", careers:[
+ { id:"firefighter", name:"Firefighter", pay:"$60k–$110k in California", edu:"High school + EMT; fire academy after hiring or pre-hire", time:"Highly competitive — 2–5 years of prep is normal",
+   steps:["Stay in top physical shape and keep a clean record — background checks are thorough.","Earn your EMT certificate first (see the EMT pathway), then complete a fire science degree or fire academy.","Apply broadly to departments and pass the written exam, CPAT physical test, interviews, and background process in that order.","Complete the department's academy as a recruit, then probation as a firefighter.","Promote to engineer, captain, or specialize in paramedic, hazmat, or wildland fire."]},
+ { id:"officer", name:"Police Officer / Sheriff's Deputy", pay:"$65k–$110k in California", edu:"High school minimum; degree helps promotion", time:"Hiring process takes 6–18 months",
+   steps:["Keep your record clean and your fitness up; take criminal justice or psychology classes.","Apply at 20½+ (21 by academy graduation in CA) and complete the written test, physical agility test, background investigation, and medical/psych exams.","Graduate from the POST police academy your agency sends you to.","Complete field training and probation as a patrol officer or deputy.","Specialize — detective, K-9, traffic, school resource — or promote to sergeant."]},
+ { id:"social-worker", name:"Social Worker", pay:"$50k–$80k (licensed clinical: more)", edu:"Bachelor's (BSW) to start; MSW + license for clinical work", time:"4 years (+2 for MSW)",
+   steps:["Volunteer with people — crisis lines, shelters, school programs — this field runs on real experience.","Earn a BSW or psychology/sociology degree; Sacramento State has a well-known social work program.","Start in case management or a county agency role (Sacramento County hires steadily).","Earn an MSW if you want clinical or school social work.","Complete supervised hours and pass the state licensing exams to become an LCSW."]},
+ { id:"paralegal", name:"Paralegal", pay:"$50k–$75k", edu:"Certificate or associate degree (ABA-approved preferred)", time:"1–2 years",
+   steps:["Get strong at writing and research — paralegals live in documents.","Complete an ABA-approved paralegal program (American River College offers one).","Intern at a law office, court, or the district attorney's office while in the program.","Start as a legal assistant/paralegal in a firm or government office.","Specialize in a hot area — real estate law, family law, or litigation support."]}
+]},
+{ id:"education", name:"Education & Childcare", color:"#3ddc84", careers:[
+ { id:"teacher", name:"Elementary School Teacher", pay:"$55k–$95k in California", edu:"Bachelor's + teaching credential", time:"About 5 years",
+   steps:["Volunteer with kids now — tutoring, coaching, camps. Classrooms reveal quickly whether this fits.","Earn a bachelor's degree (liberal studies is the classic elementary route) at a CSU or UC.","Complete a teaching credential program, including student teaching, after your degree.","Pass the CBEST and CSET exams as part of your credential process, then get hired by a district.","Clear your credential in your first two years of teaching; add endorsements or a master's for pay bumps."]},
+ { id:"ece", name:"Early Childhood Educator", pay:"$36k–$52k (directors earn more)", edu:"Child development units; associate degree for lead roles", time:"Start in months",
+   steps:["Babysit, volunteer at a preschool, or take child development classes in high school.","Complete 12+ units of early childhood education at CRC — that qualifies you as a preschool teacher in CA.","Get your Child Development Teacher Permit through the state as your units grow.","Work as a preschool teacher; lead teachers run their own classrooms.","Become a site director, open a licensed family childcare home, or finish a bachelor's for TK/kindergarten roles."]},
+ { id:"counselor", name:"School Counselor", pay:"$60k–$95k in California", edu:"Master's degree + PPS credential", time:"About 6 years",
+   steps:["Take psychology classes and be the friend people come to — then learn the professional version of that.","Earn a bachelor's in psychology, sociology, or education.","Work in a school first — aide, tutor, after-school staff — counselors who know schools do better.","Complete a master's in school counseling with the PPS credential, including supervised fieldwork hours.","Get hired by a district; school counselors are in demand across California."]}
+]},
+{ id:"creative", name:"Creative & Media", color:"#ff8ac2", careers:[
+ { id:"graphic", name:"Graphic Designer", pay:"$48k–$78k", edu:"Degree or strong portfolio", time:"2–4 years",
+   steps:["Design everything you can now — club posters, social posts — and save it all.","Study graphic design at a college or build skills with Adobe tools and free courses; master Illustrator, Photoshop, InDesign.","Build a portfolio site with 6–8 strong pieces and do freelance work for local businesses.","Start as a junior designer at an agency, print shop, or in-house team.","Grow to art director, brand designer, or a thriving freelance practice."]},
+ { id:"photo", name:"Photographer / Videographer", pay:"$40k–$75k+ (business owners vary)", edu:"No degree required; portfolio is everything", time:"Start anytime",
+   steps:["Shoot constantly with whatever camera you have — phone included — and learn editing (Lightroom, Premiere).","Take photography/media classes; second-shoot for a working wedding or event photographer.","Build a portfolio and book first paid gigs: senior portraits, family sessions, local businesses.","Work staff (school, media company) or go freelance full-time with contracts and a pricing system.","Specialize — weddings, commercial, real estate media — and raise rates as your calendar fills."]},
+ { id:"content", name:"Content Creator / Social Media Manager", pay:"$45k–$80k (staff) · varies solo", edu:"No degree required; marketing helps", time:"Start anytime",
+   steps:["Post consistently on one platform for 6 months and study what actually performs — analytics over opinions.","Learn marketing fundamentals (CRC business/marketing courses or free certificates) so you can sell results, not vibes.","Manage accounts for a local business — paid or internship — and document the growth you create.","Get hired as a social media coordinator or go full-time on your own channels and clients.","Become a content strategist or creative director; solo creators add products and sponsorships."]},
+ { id:"interior", name:"Interior Designer", pay:"$50k–$85k", edu:"Degree common; certificate routes exist", time:"2–4 years",
+   steps:["Rearrange and document rooms; learn a free tool like SketchUp and build a style portfolio.","Study interior design (associate or bachelor's) and learn building codes and space planning basics.","Intern with a design firm, home stager, or kitchen-and-bath showroom.","Start as a design assistant or junior designer; real estate staging is a great local entry point.","Earn NCIDQ certification for commercial work, or open your own residential design studio."]}
+]},
+{ id:"science", name:"Science, Agriculture & Environment", color:"#7be495", careers:[
+ { id:"ag", name:"Agriculture / Farm & Ranch Manager", pay:"$50k–$85k (owners vary widely)", edu:"Degree in ag business or experience-based", time:"2–4 years",
+   steps:["Join FFA if your school has it — it's the single best ag career network for teens.","Study ag business or plant/animal science (CRC, Modesto JC, or Chico State — the region's ag powerhouse).","Work summers on farms, ranches, or in ag sales to learn the business side, not just the work.","Start as a ranch/farm hand, ag sales rep, or pest control adviser trainee.","Manage an operation, or buy/lease land and build your own — land ownership starts with ag knowledge."]},
+ { id:"env-tech", name:"Environmental Technician", pay:"$48k–$72k", edu:"Associate degree in environmental science/tech", time:"About 2 years",
+   steps:["Take biology, chemistry, and earth science; volunteer for river or habitat cleanups.","Complete an environmental technology/science associate degree with field and lab coursework.","Earn starter certifications (HAZWOPER 40-hour is the big one) as employers require them.","Start sampling water/soil or doing site cleanup with an environmental consulting firm or agency.","Advance to environmental scientist or project manager roles with experience or a bachelor's."]},
+ { id:"lab-tech", name:"Lab Technician (MLT)", pay:"$50k–$75k in California", edu:"Associate degree + MLT license", time:"About 2 years",
+   steps:["Get strong in biology and chemistry — labs are precision work.","Complete an accredited Medical Laboratory Technician program, including hospital clinical rotations.","After the program, pass the ASCP MLT exam and get your California MLT license.","Start in a hospital or reference lab running blood and specimen tests.","Specialize (microbiology, blood bank) or bridge to CLS — Clinical Lab Scientist, the higher-paid license."]}
+]},
+{ id:"transport", name:"Transportation & Logistics", color:"#6ec3ff", careers:[
+ { id:"truck", name:"Truck Driver (CDL)", pay:"$50k–$80k+ (owner-operators more)", edu:"CDL school, about 1–2 months", time:"Start at 18 (in-state) / 21 (interstate)",
+   steps:["Keep your driving record spotless — your record IS your resume in trucking.","Complete a CDL training program at a truck driving school once you're 18+ (21 for interstate routes).","Pass the CDL knowledge and skills tests after training, and get your medical card.","Start with a regional carrier; the first year is about safe miles and experience.","Go long-haul, specialize (tanker, hazmat endorsements), or become an owner-operator with your own truck."]},
+ { id:"logistics", name:"Logistics / Supply Chain Coordinator", pay:"$50k–$78k", edu:"Certificate, associate, or bachelor's in business/logistics", time:"1–4 years",
+   steps:["Work any warehouse, retail, or shipping job — supply chain starts on the floor.","Study business or logistics (CRC offers supply chain coursework) and get fluent in Excel and inventory systems.","Start as a logistics clerk, dispatcher, or inventory coordinator — the Sacramento region is a warehouse hub.","Coordinate freight, vendors, and schedules for a distribution center or manufacturer.","Grow to supply chain manager or operations manager; APICS certificates speed this up."]}
+]},
+{ id:"hospitality", name:"Hospitality & Personal Services", color:"#ffb02e", careers:[
+ { id:"chef", name:"Chef / Culinary Professional", pay:"$42k–$70k (executive chefs more)", edu:"Culinary certificate/degree or apprenticeship", time:"1–2 years to line cook",
+   steps:["Cook seriously at home and get a food-handler card; wash dishes in a real kitchen one summer if you can.","Complete a culinary program (American River College has one) or apprentice directly in a restaurant kitchen.","Work the line — prep, then stations — learning speed and consistency under a chef who'll teach.","Become a sous chef running a station or a shift.","Reach executive chef, or open your own food truck/restaurant — the business courses pay off here."]},
+ { id:"cosmo", name:"Cosmetologist / Barber", pay:"$38k–$65k+ (booth owners more)", edu:"State license: 1,000 hrs (cosmo) / 1,000 hrs (barbering) in CA", time:"About 8–12 months",
+   steps:["Practice on friends and family and build a photo portfolio of your work.","Complete the required training hours at a licensed cosmetology or barber school (specialty schools across Sacramento).","After your training hours, pass the California state board licensing exam.","Start in a salon or barbershop, building a personal client book.","Rent a booth or open your own shop — your clients follow you, which is real ownership."]}
+]}
+];
+var CAREER_INDEX = {};
+FIELDS.forEach(function(f){ f.careers.forEach(function(c){ c.field = f.name; c.fieldId = f.id; c.color = f.color; CAREER_INDEX[c.id] = c; }); });
+var TOTAL_CAREERS = Object.keys(CAREER_INDEX).length;
+
+/* ================= 13-STEP PLAN ================= */
+var PLAN = [
+ { group:"Do First — right now", color:"#ff2ea6", steps:[
+  { id:"fafsa", t:"File the FAFSA", due:"Hard deadline: March 2, 2027", d:"The FAFSA unlocks Pell Grants, Cal Grant, work-study, and federal loans — most money starts here. File even if you think your family earns too much; Chapter 35 and CalVet are separate and stack on top." },
+  { id:"calgrant", t:"Lock in your Cal Grant", due:"Also March 2, 2027", d:"Your school submits your GPA verification; confirm with your counselor that it went in. FAFSA + GPA verification by March 2 is the whole requirement — miss it and the grant is gone for the year." },
+  { id:"counselor", t:"Meet your school counselor", due:"This month", d:"Confirm you're on track to graduate and have the classes your target schools want. Bring your school list and your questions — this meeting is free expertise." },
+  { id:"list", t:"Build a list of 4–6 schools", due:"This month", d:"Mix types on purpose: one community college, one CSU, one UC or private reach, plus wildcards. Use the Schools tab — nothing on the list is a commitment." },
+  { id:"ch35", t:"Apply for Chapter 35 benefits", due:"This winter", d:"As the dependent of a 100% disabled veteran, apply for DEA Chapter 35 on va.gov (VA Form 22-5490). It pays a monthly stipend while you're enrolled — and it stacks with grants." }
+ ]},
+ { group:"Next — this winter & spring", color:"#a8f526", steps:[
+  { id:"apply", t:"Submit your applications", due:"CSU/UC deadlines fall in the fall — check each school", d:"Apply broadly while decisions aren't final. Community colleges accept applications on a rolling basis, so CRC is always an open door." },
+  { id:"scholarships", t:"Apply for scholarships — weekly", due:"Ongoing, 30 min a week", d:"Local scholarships (Elk Grove, veterans' organizations, your future school) have the best odds. Small ones stack. Set a weekly half-hour and treat it like a job that pays." },
+  { id:"calvet", t:"File the CalVet fee waiver", due:"Before you enroll", d:"Apply through your county Veterans Service Office for the College Fee Waiver. It wipes tuition at UC, CSU, and community colleges — combined with Chapter 35, public school can cost close to nothing." },
+  { id:"compare", t:"Compare real aid offers", due:"Spring, when letters arrive", d:"Sticker price lies. When financial aid letters arrive, run each school through the Money tab with its actual award and compare what's left to cover." },
+  { id:"visit", t:"Visit or tour your top schools", due:"Spring", d:"Walk the campus or take the virtual tour. Picture an ordinary Tuesday there, not just the brochure day. If your sister lands at UCSD, tour it together." }
+ ]},
+ { group:"Later — after you decide", color:"#22d8f2", steps:[
+  { id:"decide", t:"Decide & submit intent to enroll", due:"May 1, 2027 for most 4-year schools", d:"Pick the best-value option that keeps your goals open — not the most famous name. Then submit the Statement of Intent to Register by the deadline." },
+  { id:"register", t:"Register for classes & orientation", due:"Summer 2027", d:"Sign up for orientation the day it opens, register for classes early, and set up your school email and portal. First-semester advising prevents expensive detours." },
+  { id:"start", t:"Start strong the first semester", due:"Fall 2027", d:"Full-time enrollment keeps Chapter 35 and grants at full value. Use tutoring and office hours from week one — they're already paid for. You've got this." }
+ ]}
+];
+
+/* ================= SCHOOLS ================= */
+var SCHOOL_TYPES = [
+ { id:"cc", name:"Community colleges", color:"#a8f526", note:"Open enrollment, lowest cost, transfer pathways to UC/CSU. CalVet waiver applies.", schools:[
+  { id:"crc", name:"Cosumnes River College (CRC)", loc:"Elk Grove / Sacramento, CA", cost:1104, waiver:true, d:"Your hometown Los Rios college — her sister's school. Strong business and real estate courses, guaranteed-transfer pathways, and basically free with the Promise grant or CalVet waiver." },
+  { id:"arc", name:"American River College", loc:"Sacramento, CA", cost:1104, waiver:true, d:"The largest Los Rios college. Known for welding, automotive, culinary, and paralegal programs alongside transfer degrees." },
+  { id:"scc", name:"Sacramento City College", loc:"Sacramento, CA", cost:1104, waiver:true, d:"Home of a respected dental hygiene program and strong nursing prerequisites, on light rail." },
+  { id:"flc", name:"Folsom Lake College", loc:"Folsom, CA", cost:1104, waiver:true, d:"Newer campus, smaller feel, solid business and innovation programs; also a Los Rios college." },
+  { id:"sierra", name:"Sierra College", loc:"Rocklin, CA", cost:1104, waiver:true, d:"Big transfer college northeast of Sacramento with strong career-tech programs." },
+  { id:"mesa", name:"San Diego Mesa College", loc:"San Diego, CA", cost:1104, waiver:true, d:"One of California's top transfer community colleges — the smart on-ramp if the UCSD plan happens and she wants to start in San Diego affordably." }
+ ]},
+ { id:"pub", name:"Public universities (UC & CSU)", color:"#22d8f2", note:"In-state tuition, CalVet waiver applies. The best value in California higher education.", schools:[
+  { id:"sacstate", name:"Sacramento State (CSU)", loc:"Sacramento, CA", cost:8100, waiver:true, d:"25 minutes from Elk Grove. Strong business college, social work, and nursing. Livable at home — which is how the cost drops to nearly zero after aid." },
+  { id:"ucd", name:"UC Davis", loc:"Davis, CA", cost:14900, waiver:true, d:"A top UC 30 minutes away — close enough to visit home, far enough to grow. Elite agriculture, biology, and growing business-related programs." },
+  { id:"ucsd", name:"UC San Diego", loc:"La Jolla (San Diego), CA", cost:14900, waiver:true, d:"The 'follow her sister' option if her sister is accepted. Top-tier research university; housing is the real cost, so run the Money tab with dorm numbers." },
+  { id:"sdsu", name:"San Diego State (CSU)", loc:"San Diego, CA", cost:8400, waiver:true, d:"Excellent business school (Fowler) at CSU prices in the same city as UCSD — the savvy San Diego alternative." },
+  { id:"chico", name:"Chico State (CSU)", loc:"Chico, CA", cost:8300, waiver:true, d:"Classic college-town experience, strong agriculture and business programs, lower rent than the coast." }
+ ]},
+ { id:"priv", name:"Private schools", color:"#9d6bff", note:"Higher sticker price, sometimes generous private scholarships. CalVet waiver does NOT apply — compare with real aid offers only.", schools:[
+  { id:"uop", name:"University of the Pacific", loc:"Stockton, CA", cost:55300, waiver:false, d:"The closest private university — about 30 minutes south. Known for business (Eberhardt), pharmacy, and dentistry pathways. Merit scholarships cut the sticker price for many students; never judge it by sticker alone." },
+  { id:"scu", name:"Santa Clara University", loc:"Santa Clara, CA", cost:62000, waiver:false, d:"Jesuit university in Silicon Valley with a strong business school and internship pipeline — pricey, but its aid offers decide the real story." },
+  { id:"stmarys", name:"Saint Mary's College", loc:"Moraga, CA", cost:56000, waiver:false, d:"Small liberal-arts college in the East Bay hills — small classes, close faculty, generous merit aid for many admits." },
+  { id:"jessup", name:"William Jessup University", loc:"Rocklin, CA", cost:38000, waiver:false, d:"Small Christian university near Sacramento with business and psychology programs and a close-knit campus." }
+ ]},
+ { id:"spec", name:"Specialty & certificate programs", color:"#ffd23f", note:"Concentrated training for one job: certificates and diplomas, often under a year. Priced per program, not per year — and the CalVet waiver does NOT apply here. Check accreditation and job-placement rates before signing anything.", schools:[
+  { id:"carrington", name:"Carrington College", loc:"Sacramento, CA", cost:18000, waiver:false, d:"Career-focused programs including veterinary technology, medical assisting, and dental assisting. Per-program pricing; federal aid may apply." },
+  { id:"unitek", name:"Unitek College", loc:"Sacramento, CA", cost:20000, waiver:false, d:"Healthcare-focused: LVN, medical assisting, and nursing pathways with frequent start dates." },
+  { id:"uti", name:"Universal Technical Institute (UTI)", loc:"Sacramento, CA", cost:22000, waiver:false, d:"Automotive, diesel, and HVAC training with manufacturer partnerships — built for students who want tools, not lecture halls." },
+  { id:"asher", name:"Asher College", loc:"Sacramento, CA", cost:16000, waiver:false, d:"Short programs in IT, medical billing, and business office skills with certificates that stack toward jobs quickly." }
+ ]}
+];
+var SCHOOL_INDEX = {};
+SCHOOL_TYPES.forEach(function(t){ t.schools.forEach(function(s){ s.type = t.name; SCHOOL_INDEX[s.id] = s; }); });
+
+/* ================= CAREERS & MAJORS DETAIL ================= */
+var CAREER_DETAIL = [
+ { id:"biz", name:"Business Owner / Entrepreneur", color:"#ff2ea6",
+   blurb:"Her stated endgame — owning something. Business ownership doesn't start with a loan; it starts with skills, savings, and a small first venture.",
+   income:[["First job (any business role)",42000],["Small business, years 1–3",55000],["Established owner",95000]],
+   majors:"Business Administration, Entrepreneurship, or Marketing — or no degree plus real experience.",
+   steps:"CRC business transfer or a CSU business degree → a job that teaches operations → a small venture on the side → grow or buy in." },
+ { id:"re", name:"Real Estate — Agent to Owner", color:"#a8f526",
+   blurb:"The full ladder she described: license → sales → property management → commercial → owning property herself. See the full Real Estate Agent pathway in Explore for the correct order (coursework first, exam second).",
+   income:[["New agent (year 1)",45000],["Established agent",75000],["Broker / commercial / investor",120000]],
+   majors:"Real Estate courses at CRC + Business. The license matters more than the degree; the degree protects the long game.",
+   steps:"CRC real estate + business courses → 135-hour pre-licensing → state exam → brokerage → save commissions → first rental property." },
+ { id:"pm", name:"Property Management", color:"#22d8f2",
+   blurb:"The steady-income side of real estate: managing other people's property while learning how ownership works from the inside.",
+   income:[["Leasing consultant",40000],["Property manager",62000],["Regional manager / own firm",90000]],
+   majors:"Business or Real Estate; CAM credential on the job.",
+   steps:"Leasing office job → assistant manager → CAM credential → portfolio manager → her own management company." },
+ { id:"fr", name:"Franchise Owner", color:"#9d6bff",
+   blurb:"Buying a proven system instead of inventing one. Franchisors want experience and capital — both are buildable in her twenties.",
+   income:[["Franchise shift lead / manager",48000],["First location (owner draw)",80000],["Multi-unit owner",150000]],
+   majors:"Business Administration or Finance; the real major is working inside a franchise first.",
+   steps:"Job inside a franchise → management → savings + credit → buy first unit → multi-unit." },
+ { id:"und", name:"Still Deciding — and that's a plan", color:"#ffd23f",
+   blurb:"Undecided done right: enroll full-time, take transferable general-ed and exploratory classes, use the career center, and decide by sophomore year with data instead of pressure.",
+   income:[["While exploring (part-time work)",20000],["After choosing a direction",50000],["Degree/career established",75000]],
+   majors:"Undeclared / Exploratory, Liberal Studies, or General Studies (transfer pattern) — all GE credits transfer.",
+   steps:"Full-time GE at CRC → Explore tab experiments + career center → pick a major by year two → transfer with zero lost credits." }
+];
+var MAJORS = [
+ ["Business Administration","The all-purpose degree for her goals: management, marketing, finance, and entrepreneurship in one. Transfers everywhere; pairs with a real estate license.","Agent, manager, owner, franchise tracks"],
+ ["Real Estate (certificate / courses)","The direct route to the CA license: the 135-hour coursework plus electives. Available at CRC — take it alongside a transfer degree.","Real estate agent, property manager"],
+ ["Communications","Speaking, writing, and media — underrated for sales, marketing, and management careers where trust closes deals.","Marketing, sales, social media"],
+ ["Psychology","How people think and decide. Feeds HR, counseling, marketing, and management surprisingly well.","HR, counseling (with grad school), marketing"],
+ ["Computer Science","The highest-paid bachelor's on this list. Demanding math, but CRC-to-CSU transfer keeps it affordable.","Software, data, cybersecurity"],
+ ["Undeclared / Exploratory","A legitimate first-year strategy: GE classes that transfer anywhere while she tests subjects. The deadline is sophomore year, not today.","Anything — that's the point"]
+];
+
+/* ================= RENDER: EXPLORE TREE ================= */
+function starHtml(id){ return state.favs[id] ? '<span class="fav-star">★</span>' : ''; }
+function renderExplore(filter){
+  var mount = document.getElementById("exploreTree");
+  mount.innerHTML = "";
+  var q = (filter || "").trim().toLowerCase();
+  FIELDS.forEach(function(f){
+    var careers = f.careers.filter(function(c){ return !q || c.name.toLowerCase().indexOf(q) > -1 || f.name.toLowerCase().indexOf(q) > -1; });
+    if (q && careers.length === 0) return;
+    var det = document.createElement("details");
+    det.className = "tree";
+    if (q || state.openField === f.id) det.open = true;
+    det.addEventListener("toggle", function(){ if (det.open) state.openField = f.id; });
+    var doneCount = f.careers.filter(function(c){ return state.explored[c.id]; }).length;
+    det.innerHTML = '<summary><span class="dot" style="background:' + f.color + '"></span>' + f.name +
+      '<span class="count-pill">' + f.careers.length + ' careers' + (doneCount ? ' · ' + doneCount + ' explored' : '') + '</span><span class="chev">▾</span></summary>';
+    var body = document.createElement("div"); body.className = "tree-body";
+    var list = document.createElement("div"); list.className = "career-list";
+    careers.forEach(function(c){
+      var b = document.createElement("button");
+      b.className = "career-btn" + (state.selectedCareer === c.id ? " selected" : "");
+      b.innerHTML = starHtml(c.id) + "<strong>" + c.name + "</strong><small>" + c.pay + " · " + c.time + "</small>";
+      b.addEventListener("click", function(){ selectCareer(c.id); });
+      list.appendChild(b);
+    });
+    body.appendChild(list); det.appendChild(body); mount.appendChild(det);
+  });
+  if (mount.children.length === 0) mount.innerHTML = '<div class="card"><p class="muted" style="margin:0">No careers match that search. Try a broader word — “health”, “tech”, “business”.</p></div>';
+}
+function selectCareer(id){
+  state.selectedCareer = id; state.explored[id] = true;
+  var c = CAREER_INDEX[id]; state.openField = c.fieldId;
+  save(); renderExplore(document.getElementById("careerSearch").value); renderPathway(); updateDash();
+  document.getElementById("pathwayMount").scrollIntoView({ behavior:"smooth", block:"start" });
+}
+function renderPathway(){
+  var mount = document.getElementById("pathwayMount");
+  var id = state.selectedCareer;
+  if (!id || !CAREER_INDEX[id]) { mount.innerHTML = ""; return; }
+  var c = CAREER_INDEX[id];
+  var done = state.pathDone[id] || {};
+  var whens = ["SENIOR YEAR — DO NOW","TRAINING & SCHOOL","FIRST STEP AFTER GRADUATION","FIRST JOB","LEVEL UP"];
+  var html = '<div class="pathway"><h3>' + c.name + '</h3>' +
+    '<p class="muted" style="margin:0">' + c.field + ' · pathway in the order you\'d actually do it — training always comes before exams, licenses, and first jobs.</p>' +
+    '<div class="meta-row">' +
+    '<span class="meta-chip">Typical pay: <b>' + c.pay + '</b></span>' +
+    '<span class="meta-chip">Education: <b>' + c.edu + '</b></span>' +
+    '<span class="meta-chip">Time to start: <b>' + c.time + '</b></span></div>' +
+    '<ol class="steps">';
+  c.steps.forEach(function(s, i){
+    var checked = done[i] ? " checked" : "";
+    var doneCls = done[i] ? " done" : "";
+    html += '<li><label class="step' + doneCls + '"><input type="checkbox" aria-label="Mark pathway step ' + (i + 1) + ' done" data-path="' + id + '" data-step="' + i + '"' + checked + ' />' +
+      '<span class="s-num">' + (i + 1) + '</span><span><span class="s-when">' + whens[i] + '</span><span class="s-text">' + s + '</span></span></label></li>';
+  });
+  html += '</ol><div class="btn-row">' +
+    '<button class="btn" id="btnFav">' + (state.favs[id] ? "★ Starred — tap to unstar" : "☆ Star this career") + '</button>' +
+    '<button class="btn" data-goto="schools">See schools for this</button>' +
+    '<button class="btn" data-goto="money">What it costs</button></div></div>';
+  mount.innerHTML = html;
+  mount.querySelectorAll("input[data-path]").forEach(function(cb){
+    cb.addEventListener("change", function(){
+      var pid = cb.getAttribute("data-path"), idx = cb.getAttribute("data-step");
+      if (!state.pathDone[pid]) state.pathDone[pid] = {};
+      state.pathDone[pid][idx] = cb.checked;
+      save(); renderPathway(); updateDash();
+    });
+  });
+  document.getElementById("btnFav").addEventListener("click", function(){
+    state.favs[id] = !state.favs[id]; if (!state.favs[id]) delete state.favs[id];
+    save(); renderPathway(); renderExplore(document.getElementById("careerSearch").value); updateDash();
+  });
+  wireGoto(mount);
+}
+
+/* ================= RENDER: PLAN ================= */
+function renderPlan(){
+  var mount = document.getElementById("planMount"); mount.innerHTML = "";
+  PLAN.forEach(function(g, gi){
+    var det = document.createElement("details"); det.className = "group";
+    if (gi === 0) det.open = true;
+    var doneN = g.steps.filter(function(s){ return state.planDone[s.id]; }).length;
+    det.innerHTML = '<summary><span class="dot" style="background:' + g.color + '"></span>' + g.group +
+      '<span class="count-pill">' + doneN + ' / ' + g.steps.length + ' done</span><span class="chev">▾</span></summary>';
+    g.steps.forEach(function(s){
+      var row = document.createElement("div");
+      row.className = "plan-item" + (state.planDone[s.id] ? " done" : "");
+      row.innerHTML = '<input type="checkbox" aria-label="Mark done: ' + s.t + '" id="plan-' + s.id + '"' + (state.planDone[s.id] ? " checked" : "") + ' />' +
+        '<label for="plan-' + s.id + '"><strong>' + s.t + '</strong> <span class="due">' + s.due + '</span><p>' + s.d + '</p></label>';
+      row.querySelector("input").addEventListener("change", function(ev){
+        state.planDone[s.id] = ev.target.checked; if (!ev.target.checked) delete state.planDone[s.id];
+        save(); renderPlan(); updateDash();
+      });
+      det.appendChild(row);
+    });
+    mount.appendChild(det);
+  });
+}
+
+/* ================= RENDER: SCHOOLS ================= */
+function allSchools(){
+  var list = [];
+  SCHOOL_TYPES.forEach(function(t){ t.schools.forEach(function(s){ list.push(s); }); });
+  return list.concat(state.ownSchools.map(function(s){ return { id:s.id, name:s.name, loc:s.loc, cost:+s.cost || 0, waiver: s.type !== "Private school" && s.type !== "Specialty / certificate", d:s.note || "", type:s.type, own:true }; }));
+}
+function schoolCard(s){
+  return '<div class="school"><h4>' + s.name + '</h4><span class="loc">' + s.loc + '</span>' +
+    '<p>' + s.d + '</p><p><span class="cost">≈ ' + money(s.cost) + '/yr tuition</span> · ' +
+    (s.waiver ? '<span class="waiver-note">CalVet waiver applies</span>' : '<span class="waiver-note">CalVet waiver does not apply</span>') + '</p>' +
+    '<div class="btn-row"><button class="btn" data-compare="' + s.id + '">' + (state.compare.indexOf(s.id) > -1 ? "✓ In comparison" : "+ Compare") + '</button>' +
+    '<button class="btn" data-cost="' + s.id + '">Run in Money tab</button></div></div>';
+}
+function renderSchools(){
+  var mount = document.getElementById("schoolTree"); mount.innerHTML = "";
+  SCHOOL_TYPES.forEach(function(t, ti){
+    var det = document.createElement("details"); det.className = "tree"; if (ti === 0) det.open = true;
+    det.innerHTML = '<summary><span class="dot" style="background:' + t.color + '"></span>' + t.name +
+      '<span class="count-pill">' + t.schools.length + ' schools</span><span class="chev">▾</span></summary>';
+    var body = document.createElement("div"); body.className = "tree-body";
+    body.innerHTML = '<p class="small" style="margin:2px 0 10px">' + t.note + '</p>' + t.schools.map(schoolCard).join("");
+    det.appendChild(body); mount.appendChild(det);
+  });
+  mount.querySelectorAll("[data-compare]").forEach(function(b){ b.addEventListener("click", function(){ toggleCompare(b.getAttribute("data-compare")); }); });
+  mount.querySelectorAll("[data-cost]").forEach(function(b){ b.addEventListener("click", function(){ sendToMoney(b.getAttribute("data-cost")); }); });
+  renderOwn(); renderCompare();
+}
+function renderOwn(){
+  var m = document.getElementById("ownSchools");
+  if (!state.ownSchools.length) { m.innerHTML = ""; return; }
+  m.innerHTML = state.ownSchools.map(function(s){
+    return '<div class="school"><h4>' + esc(s.name) + ' <span class="count-pill">added by you</span></h4><span class="loc">' + esc(s.loc) + ' · ' + esc(s.type) + '</span>' +
+      '<p>' + esc(s.note || "") + '</p><p><span class="cost">≈ ' + money(+s.cost || 0) + '/yr tuition</span></p>' +
+      '<div class="btn-row"><button class="btn" data-compare="' + s.id + '">' + (state.compare.indexOf(s.id) > -1 ? "✓ In comparison" : "+ Compare") + '</button>' +
+      '<button class="btn" data-delown="' + s.id + '">Remove</button></div></div>';
+  }).join("");
+  m.querySelectorAll("[data-compare]").forEach(function(b){ b.addEventListener("click", function(){ toggleCompare(b.getAttribute("data-compare")); }); });
+  m.querySelectorAll("[data-delown]").forEach(function(b){ b.addEventListener("click", function(){
+    state.ownSchools = state.ownSchools.filter(function(s){ return s.id !== b.getAttribute("data-delown"); });
+    state.compare = state.compare.filter(function(x){ return x !== b.getAttribute("data-delown"); });
+    save(); renderSchools(); renderMoneyOptions(); updateDash();
+  }); });
+}
+function toggleCompare(id){
+  var i = state.compare.indexOf(id);
+  if (i > -1) state.compare.splice(i, 1); else state.compare.push(id);
+  save(); renderSchools(); updateDash();
+}
+function renderCompare(){
+  var body = document.getElementById("compareBody");
+  var schools = allSchools().filter(function(s){ return state.compare.indexOf(s.id) > -1; });
+  if (!schools.length) { body.innerHTML = '<tr><td colspan="6" class="muted">Nothing pinned yet.</td></tr>'; return; }
+  body.innerHTML = schools.map(function(s){
+    return '<tr><td data-k="School"><strong>' + esc(s.name) + '</strong></td><td data-k="Type">' + esc(s.type || "") + '</td>' +
+      '<td data-k="Location">' + esc(s.loc) + '</td><td data-k="Tuition / yr">' + money(s.cost) + '</td>' +
+      '<td data-k="CalVet waiver?">' + (s.waiver ? "Yes" : "No") + '</td>' +
+      '<td><button class="btn" data-uncompare="' + s.id + '">Remove</button></td></tr>';
+  }).join("");
+  body.querySelectorAll("[data-uncompare]").forEach(function(b){ b.addEventListener("click", function(){ toggleCompare(b.getAttribute("data-uncompare")); }); });
+}
+
+/* ================= MONEY ================= */
+var MONEY_SCHOOLS = [
+ { id:"crc", name:"Cosumnes River College (live at home)", tuition:1104, dorm:13500, apt:10800, pub:true, cc:true },
+ { id:"sacstate", name:"Sacramento State", tuition:8100, dorm:16500, apt:12000, pub:true },
+ { id:"ucd", name:"UC Davis", tuition:14900, dorm:19000, apt:13200, pub:true, uc:true },
+ { id:"ucsd", name:"UC San Diego", tuition:14900, dorm:18500, apt:15600, pub:true, uc:true },
+ { id:"sdsu", name:"San Diego State", tuition:8400, dorm:18000, apt:15000, pub:true },
+ { id:"uop", name:"University of the Pacific (private)", tuition:55300, dorm:16500, apt:12000, pub:false },
+ { id:"spec", name:"Specialty / certificate program (avg)", tuition:19000, dorm:13500, apt:10800, pub:false }
+];
+function currentMoneySchool(){
+  var sel = document.getElementById("mSchool");
+  return MONEY_SCHOOLS.filter(function(s){ return s.id === sel.value; })[0] || MONEY_SCHOOLS[0];
+}
+function renderMoneyOptions(){
+  var sel = document.getElementById("mSchool");
+  var cur = state.money.school || "sacstate";
+  sel.innerHTML = MONEY_SCHOOLS.map(function(s){ return '<option value="' + s.id + '"' + (s.id === cur ? " selected" : "") + '>' + s.name + '</option>'; }).join("") +
+    state.ownSchools.map(function(s){ return '<option value="own:' + s.id + '"' + ("own:" + s.id === cur ? " selected" : "") + '>' + esc(s.name) + ' (yours)</option>'; }).join("");
+}
+function syncMoneyFromSchool(){
+  var sel = document.getElementById("mSchool");
+  var ms = null;
+  if (sel.value.indexOf("own:") === 0) {
+    var own = state.ownSchools.filter(function(s){ return "own:" + s.id === sel.value; })[0];
+    if (own) ms = { tuition:+own.cost || 0, dorm:15000, apt:12000, pub: own.type !== "Private school" && own.type !== "Specialty / certificate", cc: own.type === "Community college", uc:false };
+  } else ms = currentMoneySchool();
+  if (!ms) return;
+  document.getElementById("mTuition").value = ms.tuition;
+  var living = document.getElementById("mLiving").value;
+  document.getElementById("mHousing").value = living === "home" ? 0 : (living === "dorm" ? ms.dorm : ms.apt);
+  calcMoney();
+}
+function calcMoney(){
+  var sel = document.getElementById("mSchool");
+  var ms;
+  if (sel.value.indexOf("own:") === 0) {
+    var own = state.ownSchools.filter(function(s){ return "own:" + s.id === sel.value; })[0];
+    ms = own ? { pub: own.type !== "Private school" && own.type !== "Specialty / certificate", cc: own.type === "Community college", uc:false } : { pub:false };
+  } else ms = currentMoneySchool();
+  var tuition = +document.getElementById("mTuition").value || 0;
+  var housing = +document.getElementById("mHousing").value || 0;
+  var other = +document.getElementById("mOther").value || 0;
+  var extra = +document.getElementById("mExtra").value || 0;
+  var cost = tuition + housing + other;
+  var pell = document.getElementById("aidPell").checked ? 7395 : 0;
+  var cal = 0;
+  if (document.getElementById("aidCal").checked) cal = ms.uc ? 14934 : (ms.cc ? 1648 : 5742 + 0); // CSU Cal Grant covers tuition ~$5,742+; simplified below
+  if (document.getElementById("aidCal").checked && !ms.uc && !ms.cc && ms.pub) cal = Math.min(5742, tuition);
+  if (document.getElementById("aidCal").checked && !ms.pub) cal = 9145; // Cal Grant A private-school award (approx)
+  if (!document.getElementById("aidCal").checked) cal = 0;
+  document.getElementById("calAmt").textContent = money(cal || (ms.uc ? 14934 : ms.cc ? 1648 : ms.pub ? 5742 : 9145));
+  var ch35 = document.getElementById("aidCh35").checked ? 13824 : 0;
+  var waiver = (document.getElementById("aidCalvet").checked && ms.pub) ? tuition : 0;
+  var aid = pell + cal + ch35 + waiver + extra;
+  if (aid > cost + waiver) { /* aid can exceed when waiver double counts tuition; cap grant stack sensibly */ }
+  var net = Math.max(0, cost - aid);
+  document.getElementById("outCost").textContent = money(cost);
+  document.getElementById("outAid").textContent = money(aid);
+  var netEl = document.getElementById("outNet");
+  netEl.textContent = money(net);
+  netEl.classList.toggle("over", net > 8000);
+  document.getElementById("outMonth").textContent = money(net / 12) + " / month";
+  var note = "";
+  if (ms.pub && document.getElementById("aidCalvet").checked) note = "The CalVet waiver is doing heavy lifting here — it erased the full " + money(tuition) + " tuition. It never covers housing or campus fees, which is why living at home changes the answer so much.";
+  else if (!ms.pub) note = "Heads up: the CalVet waiver doesn't apply at private or specialty schools, so this number leans on Pell, Cal Grant, and Chapter 35 alone. Compare it against the same career started at a public school before signing anything.";
+  else note = "Aid figures are maximums/estimates — your FAFSA result and award letters set the real amounts. Chapter 35 is paid monthly to the student while enrolled full-time.";
+  document.getElementById("moneyNote").textContent = note;
+  state.money = {
+    school: sel.value, tuition: tuition, housing: housing, other: other, extra: extra,
+    living: document.getElementById("mLiving").value,
+    pell: document.getElementById("aidPell").checked, cal: document.getElementById("aidCal").checked,
+    ch35: document.getElementById("aidCh35").checked, calvet: document.getElementById("aidCalvet").checked
+  };
+  save();
+}
+function restoreMoney(){
+  renderMoneyOptions();
+  var m = state.money || {};
+  if (m.living) document.getElementById("mLiving").value = m.living;
+  if (m.other !== undefined) document.getElementById("mOther").value = m.other;
+  if (m.extra !== undefined) document.getElementById("mExtra").value = m.extra;
+  ["pell","cal","ch35","calvet"].forEach(function(k){
+    var el = document.getElementById("aid" + k.charAt(0).toUpperCase() + k.slice(1));
+    if (el && m[k] !== undefined) el.checked = !!m[k];
+  });
+  syncMoneyFromSchool();
+  if (m.tuition !== undefined) { document.getElementById("mTuition").value = m.tuition; }
+  if (m.housing !== undefined) { document.getElementById("mHousing").value = m.housing; }
+  calcMoney();
+}
+function sendToMoney(schoolId){
+  var map = { crc:"crc", sacstate:"sacstate", ucd:"ucd", ucsd:"ucsd", sdsu:"sdsu", uop:"uop" };
+  state.money.school = map[schoolId] || (SCHOOL_INDEX[schoolId] && SCHOOL_INDEX[schoolId].waiver === false ? "spec" : "sacstate");
+  if (schoolId.indexOf("own") === 0) state.money.school = "own:" + schoolId;
+  save(); showPage("money"); restoreMoney();
+  toast("Loaded into the Money calculator");
+}
+
+/* ================= CAREERS & MAJORS ================= */
+function renderCareers(){
+  var mount = document.getElementById("careersMount"); mount.innerHTML = "";
+  CAREER_DETAIL.forEach(function(c, i){
+    var det = document.createElement("details"); det.className = "group"; if (i === 0) det.open = true;
+    var max = Math.max.apply(null, c.income.map(function(r){ return r[1]; }));
+    var bars = c.income.map(function(r){
+      return '<div class="mrow"><span>' + r[0] + '</span><span>' + money(r[1]) + '/yr</span></div>' +
+        '<div class="income-bar"><i style="width:' + Math.round(r[1] / max * 100) + '%;background:' + c.color + '"></i></div>';
+    }).join("");
+    det.innerHTML = '<summary><span class="dot" style="background:' + c.color + '"></span>' + c.name + '<span class="chev">▾</span></summary>' +
+      '<div class="tree-body"><p class="muted">' + c.blurb + '</p>' + bars +
+      '<p style="margin:10px 0 4px"><strong>Best-fit majors:</strong> ' + c.majors + '</p>' +
+      '<p style="margin:0"><strong>The pathway:</strong> ' + c.steps + '</p>' +
+      '<p class="legend">Income figures are realistic California ranges for planning, not promises — commission and ownership income swings with effort and market.</p></div>';
+    mount.appendChild(det);
+  });
+  document.getElementById("majorsMount").innerHTML = MAJORS.map(function(m){
+    return '<div class="school"><h4>' + m[0] + '</h4><p>' + m[1] + '</p><p><strong>Leads to:</strong> ' + m[2] + '</p></div>';
+  }).join("");
+}
+
+/* ================= DASHBOARD ================= */
+function totalSteps(){
+  var planTotal = 0, planDoneN = 0;
+  PLAN.forEach(function(g){ g.steps.forEach(function(s){ planTotal++; if (state.planDone[s.id]) planDoneN++; }); });
+  var pathTotal = TOTAL_CAREERS * 5, pathDoneN = 0;
+  Object.keys(state.pathDone).forEach(function(id){ Object.keys(state.pathDone[id]).forEach(function(k){ if (state.pathDone[id][k]) pathDoneN++; }); });
+  return { planTotal: planTotal, planDoneN: planDoneN, pct: Math.round((planDoneN + pathDoneN) / (planTotal + pathTotal) * 100) };
+}
+function updateDash(){
+  var t = totalSteps();
+  document.getElementById("ringProg").style.strokeDashoffset = (276.5 * (1 - t.pct / 100)).toFixed(1);
+  document.getElementById("ringText").textContent = t.pct + "%";
+  document.getElementById("statPlan").textContent = t.planDoneN + " / " + t.planTotal;
+  document.getElementById("statPaths").textContent = Object.keys(state.explored).length + " of " + TOTAL_CAREERS;
+  document.getElementById("statFavs").textContent = Object.keys(state.favs).length;
+  document.getElementById("statSchools").textContent = state.compare.length;
+  var next = null;
+  PLAN.forEach(function(g){ g.steps.forEach(function(s){ if (!next && !state.planDone[s.id]) next = s; }); });
+  document.getElementById("nextStepText").innerHTML = next ?
+    "<strong>" + next.t + ".</strong> " + next.d :
+    "<strong>Plan complete.</strong> Every step is checked off — now keep your grades up, stay full-time, and renew the FAFSA every year.";
+  var target = new Date("2027-03-02T23:59:59");
+  var days = Math.ceil((target - new Date()) / 86400000);
+  document.getElementById("countNum").textContent = days > 0 ? days : "0";
+}
+function updateCountdown(){ updateDash(); }
+
+/* ================= NAV ================= */
+function showPage(name){
+  document.querySelectorAll("section.page").forEach(function(s){ s.classList.toggle("active", s.id === "page-" + name); });
+  document.querySelectorAll(".tab").forEach(function(t){ t.setAttribute("aria-selected", t.getAttribute("data-page") === name ? "true" : "false"); });
+  window.scrollTo({ top: 0 });
+}
+function wireGoto(root){
+  (root || document).querySelectorAll("[data-goto]").forEach(function(b){
+    b.addEventListener("click", function(){ showPage(b.getAttribute("data-goto")); });
+  });
+}
+document.querySelectorAll(".tab").forEach(function(t){
+  t.addEventListener("click", function(){ showPage(t.getAttribute("data-page")); });
+});
+
+/* ================= EVENTS ================= */
+document.getElementById("careerSearch").addEventListener("input", function(e){ renderExplore(e.target.value); });
+["mTuition","mHousing","mOther","mExtra"].forEach(function(id){
+  document.getElementById(id).addEventListener("input", calcMoney);
+});
+["aidPell","aidCal","aidCh35","aidCalvet"].forEach(function(id){
+  document.getElementById(id).addEventListener("change", calcMoney);
+});
+document.getElementById("mSchool").addEventListener("change", syncMoneyFromSchool);
+document.getElementById("mLiving").addEventListener("change", syncMoneyFromSchool);
+document.getElementById("btnAddSchool").addEventListener("click", function(){
+  var name = document.getElementById("ownName").value.trim();
+  if (!name) { toast("Give the school a name first"); return; }
+  state.ownSchools.push({
+    id: "own" + Date.now(), name: name,
+    loc: document.getElementById("ownLoc").value.trim() || "California",
+    type: document.getElementById("ownType").value,
+    cost: +document.getElementById("ownCost").value || 0,
+    note: document.getElementById("ownNote").value.trim()
+  });
+  document.getElementById("ownName").value = ""; document.getElementById("ownLoc").value = "";
+  document.getElementById("ownCost").value = ""; document.getElementById("ownNote").value = "";
+  save(); renderSchools(); renderMoneyOptions(); toast("School added — find it under “added by you”");
+});
+document.getElementById("storageMode").addEventListener("change", function(e){
+  var prev = storageMode;
+  storageMode = e.target.value;
+  save(); // writes state into the newly chosen store
+  try { (prev === "session" ? sessionStorage : localStorage).removeItem(STORE_KEY); } catch(err){}
+  toast(storageMode === "local" ? "Now saving in browser local storage" : "Now saving in session storage (clears when the tab closes)");
+});
+document.getElementById("btnBackup").addEventListener("click", function(){
+  var blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "wayfinder-backup.json";
+  a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
+  toast("Backup downloaded");
+});
+document.getElementById("importFile").addEventListener("change", function(e){
+  var file = e.target.files[0]; if (!file) return;
+  var reader = new FileReader();
+  reader.onload = function(){
+    try {
+      var p = JSON.parse(reader.result);
+      if (typeof p !== "object" || !p) throw new Error("bad file");
+      for (var k in p) state[k] = p[k];
+      save(); init(); toast("Backup restored");
+    } catch(err){ toast("That file couldn't be read as a WayFinder backup"); }
+  };
+  reader.readAsText(file);
+  e.target.value = "";
+});
+document.getElementById("btnReset").addEventListener("click", function(){
+  if (!confirmReset()) return;
+});
+var resetArmed = false;
+function confirmReset(){
+  var btn = document.getElementById("btnReset");
+  if (!resetArmed) {
+    resetArmed = true; btn.textContent = "Tap again to erase everything";
+    setTimeout(function(){ resetArmed = false; btn.textContent = "Start over (erase everything)"; }, 3500);
+    return false;
+  }
+  state = { planDone:{}, pathDone:{}, explored:{}, favs:{}, compare:[], ownSchools:[], money:{}, openField:null, selectedCareer:null };
+  save(); init(); toast("Erased — fresh start");
+  return true;
+}
+
+/* ================= INIT ================= */
+function init(){
+  document.getElementById("storageMode").value = storageMode;
+  renderExplore("");
+  renderPathway();
+  renderPlan();
+  renderSchools();
+  restoreMoney();
+  renderCareers();
+  updateDash();
+  wireGoto(document);
+}
+load();
+init();
+</script>
+</body>
+</html>
